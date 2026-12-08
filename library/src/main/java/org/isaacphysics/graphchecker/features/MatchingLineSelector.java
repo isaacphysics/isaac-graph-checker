@@ -52,7 +52,7 @@ public class MatchingLineSelector extends LineSelector<MatchingLineSelector.Inst
     /**
      * An instance of the MatchingLine selector.
      */
-    class Instance extends LineSelector<?, ?>.Instance {
+    class Instance extends LineSelector<MatchingLineSelector.Instance, SettingsInterface.None>.Instance {
         private final String name;
 
         /**
@@ -66,7 +66,7 @@ public class MatchingLineSelector extends LineSelector<MatchingLineSelector.Inst
         }
 
         @Override
-        protected Context test(Input input, LineFeature.Instance lineInstance, Context context) {
+        protected Context test(Input input, LineFeature<?, ?>.Instance lineInstance, Context context) {
             return context.makeNewContext(mapping -> lineInstance.test(mapping.get(name)), name);
         }
     }

@@ -16,13 +16,16 @@
 package org.isaacphysics.graphchecker.features.internals;
 
 import org.apache.commons.lang3.NotImplementedException;
+import org.isaacphysics.graphchecker.data.Input;
 import org.junit.Test;
 import org.isaacphysics.graphchecker.settings.SettingsInterface;
 import org.isaacphysics.graphchecker.settings.SettingsWrapper;
 
+import java.util.List;
+
 public class FeatureTest {
 
-    static class TestFeature extends Feature<TestFeature.Instance, Object,Object,SettingsInterface.None> {
+    static class TestFeature extends InputFeature<TestFeature.Instance, SettingsInterface.None> {
 
         public TestFeature(SettingsInterface.None settings) {
             super(settings);
@@ -38,11 +41,11 @@ public class FeatureTest {
         }
 
         @Override
-        public Object generate(Object expectedInput) {
+        public List<String> generate(Input expectedInput) {
             return null;
         }
 
-        class Instance extends Feature<TestFeature.Instance, Object,Object,SettingsInterface.None>.AbstractInstance {
+        class Instance extends InputFeature<TestFeature.Instance, SettingsInterface.None>.Instance {
             Instance() {
                 super("", true);
             }
@@ -53,6 +56,6 @@ public class FeatureTest {
     public void testForCoverage() {
         TestFeature f = new TestFeature(SettingsWrapper.DEFAULT);
 
-        f.deserializeInternal("").test(null);
+        f.deserializeInternal("").test((Input) null);
     }
 }

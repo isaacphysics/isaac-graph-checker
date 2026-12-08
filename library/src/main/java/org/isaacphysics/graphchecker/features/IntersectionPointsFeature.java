@@ -55,7 +55,7 @@ public class IntersectionPointsFeature extends InputFeature<IntersectionPointsFe
     /**
      * An instance of the intersection points feature.
      */
-    public class Instance extends InputFeature<?, ?>.Instance {
+    public class Instance extends InputFeature<IntersectionPointsFeature.Instance, SectorClassifier.Settings>.Instance {
 
         private final String lineA;
         private final String lineB;

@@ -15,17 +15,21 @@
  */
 package org.isaacphysics.graphchecker.features.internals;
 
+import jakarta.annotation.Nullable;
+import org.apache.commons.lang3.NotImplementedException;
 import org.isaacphysics.graphchecker.data.Input;
+import org.isaacphysics.graphchecker.features.Context;
 import org.isaacphysics.graphchecker.settings.SettingsInterface;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * A feature which matches against an input.
  * @param <FeatureInstance> The class representing instances of this feature.
  * @param <SettingsType> The settings type used for this feature.
  */
-public abstract class InputFeature<FeatureInstance extends InputFeature.Instance,
+public abstract class InputFeature<FeatureInstance extends InputFeature<?, ?>.Instance,
                                    SettingsType extends SettingsInterface>
     extends Feature<FeatureInstance, Input, List<String>, SettingsType> {
 
@@ -40,7 +44,8 @@ public abstract class InputFeature<FeatureInstance extends InputFeature.Instance
     /**
      * An instance of an InputFeature.
      */
-    public abstract class Instance extends AbstractInstance {
+    public abstract class Instance extends Feature<FeatureInstance, Input, List<String>, SettingsType>.AbstractInstance
+        implements Predicate<Input> {
         /**
          * Create an instance of this feature; this is wrapped for type purposes.
          * @param item The feature specification.
@@ -48,6 +53,34 @@ public abstract class InputFeature<FeatureInstance extends InputFeature.Instance
          */
         protected Instance(String item, boolean lineAware) {
             super(item, lineAware);
+        }
+
+        /**
+         * Test if the given input matches this feature instance. If it does match, a new context can be returned.
+         *
+         * @param input The input.
+         * @param context The context of this input.
+         * @return The existing or new context if there is a match, null if there is no match.
+         */
+        @Nullable
+        public Context test(Input input, Context context) {
+            if (test(input)) {
+                return context;
+            } else {
+                return null;
+            }
+        }
+
+        /**
+         * Test if the given input matches this feature instance without looking at context.
+         * A derived type must override this or the function above.
+         *
+         * @param input The input.
+         * @return True if there is a match.
+         */
+        @Override
+        public boolean test(Input input) {
+            throw new NotImplementedException("A derived type must override this or the function above.");
         }
     }
 
@@ -68,7 +101,7 @@ public abstract class InputFeature<FeatureInstance extends InputFeature.Instance
      * A type of input feature which wraps other features so doesn't have its own parsing or generation or settings.
      * @param <T> The type of instances of this feature.
      */
-    abstract static class WrapperFeature<T extends InputFeature.Instance> extends InputFeature<T, SettingsInterface> {
+    abstract static class WrapperFeature<T extends InputFeature<?, ?>.Instance> extends InputFeature<T, SettingsInterface> {
 
         /**
          * Constructor to wire up settings.

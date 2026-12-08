@@ -50,7 +50,7 @@ public class NthLineSelector extends LineSelector<NthLineSelector.Instance, Sett
     /**
      * An instance of the NthLine selector.
      */
-    class Instance extends LineSelector<?, ?>.Instance {
+    class Instance extends LineSelector<NthLineSelector.Instance, SettingsInterface.None>.Instance {
         private final int n;
 
         /**

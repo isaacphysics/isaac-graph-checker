@@ -15,23 +15,22 @@
  */
 package org.isaacphysics.graphchecker.features.internals;
 
-import java.util.function.Predicate;
-import org.apache.commons.lang3.NotImplementedException;
-import org.isaacphysics.graphchecker.data.Input;
 import org.isaacphysics.graphchecker.settings.SettingsInterface;
-import org.isaacphysics.graphchecker.features.Context;
-
-import jakarta.annotation.Nullable;
 
 /**
  * A feature which matches against some kind of input or generates feature specifications based on some input.
+ *
+ * Note: the {@code test} methods deliberately live on the concrete instance classes ({@link InputFeature.Instance}
+ * and {@link LineFeature.Instance}) where the input type is a concrete class, not here where it would be the type
+ * variable {@code InputType}. Declaring them here made whether a subclass's {@code test(Line)} overrode
+ * {@code test(InputType)} depend on how javac erased these inner classes, which varied with source-file order.
+ *
  * @param <FeatureInstance> The class representing instances of this feature.
  * @param <InputType> The type of input this feature processes.
  * @param <GeneratedType> The type of output this feature can generate. Should be some kind of String collection.
  * @param <SettingsType> The settings type used for this feature.
  */
-abstract class Feature<FeatureInstance extends Feature.AbstractInstance, InputType, GeneratedType,
-                       SettingsType extends SettingsInterface>
+abstract class Feature<FeatureInstance, InputType, GeneratedType, SettingsType extends SettingsInterface>
     extends Item<FeatureInstance, InputType, GeneratedType, SettingsType> {
 
     /**
@@ -45,8 +44,7 @@ abstract class Feature<FeatureInstance extends Feature.AbstractInstance, InputTy
     /**
      * An instance of a feature.
      */
-    abstract class AbstractInstance
-        extends Item<FeatureInstance, InputType, GeneratedType, SettingsType>.AbstractInstance implements Predicate<InputType> {
+    abstract class AbstractInstance extends Item<FeatureInstance, InputType, GeneratedType, SettingsType>.AbstractInstance {
         /**
          * Create an instance of a feature.
          * @param featureData The specification for this feature.
@@ -54,32 +52,6 @@ abstract class Feature<FeatureInstance extends Feature.AbstractInstance, InputTy
          */
         AbstractInstance(String featureData, boolean lineAware) {
             super(featureData, lineAware);
-        }
-
-        /**
-         * Test if the given input matches this feature instance. If it does match, a new context can be returned.
-         *
-         * @param inputType The input.
-         * @param context The context of this input.
-         * @return The existing or new context if there is a match, null if there is no match.
-         */
-        @Nullable
-        public Context test(InputType inputType, Context context) {
-            if (test(inputType)) {
-                return context;
-            } else {
-                return null;
-            }
-        }
-
-        /**
-         * Test if the given input matches this feature instance without looking at context.
-         *
-         * @param inputType The input.
-         * @return True if there is a match.
-         */
-        public boolean test(InputType inputType) {
-            throw new NotImplementedException("A derived type must overide this or the function above.");
         }
     }
 }

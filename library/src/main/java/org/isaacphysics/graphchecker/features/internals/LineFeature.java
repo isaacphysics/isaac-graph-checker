@@ -28,7 +28,7 @@ import java.util.function.Predicate;
  * @param <FeatureInstance> The class representing instances of this feature.
  * @param <SettingsType> The settings type used for this feature.
  */
-public abstract class LineFeature<FeatureInstance extends LineFeature.Instance, SettingsType extends SettingsInterface>
+public abstract class LineFeature<FeatureInstance extends LineFeature<?, ?>.Instance, SettingsType extends SettingsInterface>
     extends Feature<FeatureInstance, Line, List<String>, SettingsType> {
 
     /**
@@ -42,7 +42,8 @@ public abstract class LineFeature<FeatureInstance extends LineFeature.Instance, 
     /**
      * An instance of a LineFeature.
      */
-    public abstract class Instance extends AbstractInstance {
+    public abstract class Instance extends Feature<FeatureInstance, Line, List<String>, SettingsType>.AbstractInstance
+        implements Predicate<Line> {
         /**
          * Create an instance of this feature; this is wrapped for type purposes.
          * @param item The feature specification.
@@ -55,7 +56,7 @@ public abstract class LineFeature<FeatureInstance extends LineFeature.Instance, 
          * Wrap this line feature into an lineFeatureSpec feature that matches if any line matches.
          * @return An input feature instance that recognises the line feature in any line.
          */
-        public InputFeature.Instance wrapToItemFeature() {
+        public InputFeature<?, ?>.Instance wrapToItemFeature() {
             return new LineFeatureWrapper(settings()).new Instance(this.getTaggedFeatureData(), this);
         }
 
@@ -64,6 +65,7 @@ public abstract class LineFeature<FeatureInstance extends LineFeature.Instance, 
          * @param line The line to test.
          * @return True if this line matches this feature.
          */
+        @Override
         public abstract boolean test(Line line);
     }
 
@@ -96,7 +98,7 @@ public abstract class LineFeature<FeatureInstance extends LineFeature.Instance, 
         /**
          * An instance of this feature.
          */
-        class Instance extends InputFeature<Instance, SettingsType>.Instance {
+        class Instance extends InputFeature<LineFeatureWrapper.Instance, SettingsInterface>.Instance {
             private final LineFeature<?, ?>.Instance lineFeatureInstance;
 
             /**
